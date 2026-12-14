@@ -1,0 +1,14 @@
+{$SITE_ADDRESS::80} {
+    encode gzip zstd
+
+    @backend {
+        path /api/* /ws/* /health /metrics /uploads/*
+    }
+
+    reverse_proxy @backend backend:8000 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+    }
+
+    reverse_proxy frontend:80
+}
